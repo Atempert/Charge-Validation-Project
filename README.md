@@ -161,11 +161,14 @@ Summary line format: `Q_N`, `Q_P` in C, `pct = (|Q_N+Q_P| - |Q_tower|)/|Q_tower|
 
 | Run | Q_N (C) | Q_P (C) | Total (C) | chi2_red (m-8) | m | vs tower |
 |---|---|---|---|---|---|---|
+| 1 | -10.5793 | +5.2896 | -5.2896 | 1.6060 | 29 | -57.3 % |
+| 2 | -10.5793 | +5.2897 | -5.2897 | 1.6060 | 29 | -57.3 % |
 | 3 | -7.9156 | +1.1011 | -6.8145 | 2.4509 | 29 | -44.9 % |
-| 4 | same as Run 3 | | | | | |
+| 4 | same as Run 3 (to ~1e-6 C) | | | | | |
 
-Runs 1 and 2 have no stored reference for this window. After the first clean checkout, run this case, check Runs 3-4 against the table, and
-store the Run 1/2 output as the repository's baseline. Because OFM attempts 2-100 use random noise, tiny differences are possible unless `Global_RNG_Seed` is set; the JOINT minimum should agree to the displayed precision when the same basin is found.
+Runs 1-2 are from the 2026-12-04 MATLAB run of the repo driver (log `2026-12-04_11-57-38`; Runs 3-4 reproduced the 2026-11-23 values above). Pins to report: Runs 1/2 sit on the ratio cap (|Q_P|/|Q_N| = 0.500, so total = 0.5 Q_N); Runs 3/4 sit on the P-region lower z bound (z_P = 4595.4 m = 0 C level). Runs 1 and 2 find the same optimum (N at x=32019, y=23882 m, inside the IAT +/- 15 km box).
+
+Because OFM attempts 2-100 use random noise, tiny differences are possible unless `Global_RNG_Seed` is set; the JOINT minimum should agree to the displayed precision when the same basin is found.
 
 ---
 

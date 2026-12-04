@@ -6,7 +6,10 @@ Changed (refactor only; no numerical or behavioural change)
 - `checks/run_KSC_Run2_LegacyCheck_20220606.m` no longer carries its own copy of those functions (they were identical to the driver's).
 - `src/latlon2local.m` added: self-contained WGS84 -> ENU rebuild of the original built-in; reproduces IAT (27240, 24717) m and radar point (26703, 20459) m to <1 m.
 
-Pending verification: re-run the README 5.2 regression (Runs 3/4: -6.8145 C, chi2red 2.4509, m=29) and the legacy Run 2 check after this refactor.
+Verified
+- 2026-12-04 MATLAB run of the refactored driver (6/6/22 F1, pre -40 / post +40): Runs 3/4 reproduce -6.8145 C, chi2red 2.4509, m=29. Runs 1/2 baseline stored in README 5.2 (-5.2896 C, chi2red 1.6060, ratio cap binding).
+
+Pending verification: legacy Run 2 check after this refactor.
 
 ## v1.0.0 (2026-12-04)
 First repository version. Consolidates the `v3 NoSweep` scripts (2026-10 to 2026-11).
