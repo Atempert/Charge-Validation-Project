@@ -89,7 +89,12 @@ If the radar box does not move the optimum, Run 4 equals Run 3 (it does for 6/6/
 |- run_KSC_Runs1to4.m            single-flash driver: settings, run loop, summary -> log, CSV, MAT
 |- checks/                       one-off verification scripts (e.g. legacy Run 2 check)
 |- src/
-|   |- retrieve_charges_standalone.m   the retrieval driver: options, mills, error model, OFM -> DR -> JOINT stages
+|   |- retrieve_charges_standalone.m   retrieval entry point (~170 lines): calls the pieces below in order
+|   |- parse_retrieval_options.m       option defaults/required options -> cfg
+|   |- build_retrieval_problem.m       active mills, delta-E, geometry, error model, search domain -> prob
+|   |- run_OFM_stages.m                OFM stage 1 (N) and 2 (P on residual)
+|   |- run_DR_stage.m                  DR multi-start (seed only, DOF m-4)
+|   |- run_JOINT_stage.m               JOINT 8-parameter refinement (reported solution, DOF m-8)
 |   |- Charge_Solver_OFM, Kernel_Constructor, OFM_residual_solver   OFM stage
 |   |- DR_chi_square, fast_linear_ls, polish_P_region               DR stage
 |   |- spread_starts_JOINT, log_fmincon_exit, fmincon_reason,

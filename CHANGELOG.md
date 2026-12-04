@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+Changed (refactor only; no numerical change; DR deliberately extracted unchanged)
+- `retrieve_charges_standalone.m` (636 -> ~170 lines) now only validates arguments, sets up the log and calls five new stage files in order: `parse_retrieval_options` -> `cfg`, `build_retrieval_problem` -> `prob`, `run_OFM_stages` -> `ofm`, `run_DR_stage` -> `dr`, `run_JOINT_stage` -> `jt`. Each stage body is the original code verbatim; the only additions are an explicit unpack of the settings/data it reads at the top and a pack of its results at the end. Log output order and text unchanged.
+- Checked without MATLAB: stage bodies byte-identical to the original line ranges; no undefined variables in any new file; every struct field read is produced; all files parse (tree-sitter MATLAB grammar). Pending: MATLAB regression (README 5.2 + legacy Run 2 check).
+
 ## v1.0.2 (2026-12-04)
 Changed (refactor only; no numerical change)
 - `src/retrieve_charges_standalone.m` split: its 17 local helper functions moved verbatim into one file each in `src/` (`parse_mill_input`, `get_opt`, `ksc_mill_registry`, `Kernel_Constructor`, `Charge_Solver_OFM`, `OFM_residual_solver`, `fast_linear_ls`, `polish_P_region`, `DR_chi_square`, `spread_starts_JOINT`, `EFM_E_Values_1_charge`, `EFM_E_Values_2_charges`, `compute_chi_square`, `log_fmincon_exit`, `fmincon_reason`, `fmincon_exit_summary`, `ternary_str`). Main function body (lines 1-636) is byte-identical. One-line help text added to most; bodies unchanged.
