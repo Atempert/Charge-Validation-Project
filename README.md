@@ -86,10 +86,16 @@ If the radar box does not move the optimum, Run 4 equals Run 3 (it does for 6/6/
 |- README.md                     this file
 |- CHANGELOG.md                  version history (update on every behavioural change)
 |- CLAUDE.md                     notes for Claude Code sessions (conventions, do/don't)
-|- run_KSC_Runs1to4.m            single-flash driver: Runs 1-4 -> log, CSV, MAT
+|- run_KSC_Runs1to4.m            single-flash driver: settings, run loop, summary -> log, CSV, MAT
+|- checks/                       one-off verification scripts (e.g. legacy Run 2 check)
 |- src/
 |   |- retrieve_charges_standalone.m   the retrieval (OFM -> DR -> JOINT), mill registry embedded
-|   `- latlon2local.m            *** YOU MUST ADD THIS (project function, not included here) ***
+|   |- latlon2local.m            WGS84 -> local ENU (rebuild of the original built-in; validated to <1 m)
+|   |- flash_reference_data.m    per-flash sounding heights + radar max-dBZ point
+|   |- load_efield_ts.m          read one EFM sample from the 50 Hz CSV
+|   |- parse_timestamps.m        CSV timestamp column -> UTC datetime
+|   |- apply_force_exclude.m     null mills chosen in Force_Exclude_Mills
+|   `- log_write.m               console + log-file writer
 |- data/                         (git-ignored) EFM CSVs, soundings, radar products
 |- results/                      (git-ignored) logs, CSV, MAT written by the driver
 `- .gitignore
@@ -98,7 +104,7 @@ If the radar box does not move the optimum, Run 4 equals Run 3 (it does for 6/6/
 ### Dependencies
 
 * MATLAB (datetime, table, `detectImportOptions`; developed on a recent release) with the **Optimization Toolbox** (`fmincon`, SQP).
-* **`latlon2local(lat, lon, alt, origin) -> [x_m, y_m, z_m]`**: the project's lat/lon to local Cartesian function (origin = SW corner of the network `[28.2955560, -80.9352780, 0]`). It was never part of the standalone file, so it is **not in this repository yet**. Copy your working copy into `src/` and commit it. The driver prints the IAT local coordinates and warns if they are not within 100 m of the value logged for 6/6/22 (about x = 27240 m, y = 24717 m), which catches a different `latlon2local` implementation.
+* **`latlon2local(lat, lon, alt, origin) -> [x_m, y_m, z_m]`** (in `src/`): lat/lon to local Cartesian (origin = SW corner of the network `[28.2955560, -80.9352780, 0]`). It is a self-contained rebuild of the MATLAB built-in originally used. The driver prints the IAT local coordinates and warns if they are not within 100 m of the value logged for 6/6/22 (about x = 27240 m, y = 24717 m), which catches a different `latlon2local` implementation.
 
 ---
 
@@ -120,7 +126,7 @@ Timestamp,FM01,FM02,FM04,...,FM35
 
 ### 4.2 Per-flash reference data
 
-Set `Flash_ID`; sounding heights (0, -10, -20 C) and the radar max-dBZ@-20 C lat/lon come from `flash_reference_data()` at the bottom of the driver (values from `KSC_Strike_Data.xlsx` and `sounding_freezing_levels.py`, as of 2026-10-08). Currently populated: 20180809 F1, 20190726 F1, 20220606 F1, 20220618 F1, 20230620 F1/F2, 20230808 F1/F2, 20260811 F1, 20260905 F1. A new flash needs a new row; a NaN stops the run.
+Set `Flash_ID`; sounding heights (0, -10, -20 C) and the radar max-dBZ@-20 C lat/lon come from `src/flash_reference_data.m` (values from `KSC_Strike_Data.xlsx` and `sounding_freezing_levels.py`, as of 2026-10-08). Currently populated: 20180809 F1, 20190726 F1, 20220606 F1, 20220618 F1, 20230620 F1/F2, 20230808 F1/F2, 20260811 F1, 20260905 F1. A new flash needs a new row; a NaN stops the run.
 
 ### 4.3 Tower charge
 
@@ -131,7 +137,7 @@ Set `Flash_ID`; sounding heights (0, -10, -20 C) and the radar max-dBZ@-20 C lat
 ## 5. How to run
 
 1. Clone the repository and open MATLAB in the repo root.
-2. Copy `latlon2local.m` into `src/`.
+2. (`latlon2local.m` is already in `src/`.)
 3. Edit the **SETTINGS** block at the top of `run_KSC_Runs1to4.m`:
    * `Flash_ID`, `Stroke_Time` (EFM clock, UTC), `Pre_Offset_ms`, `Post_Offset_ms`
    * `EFM_csv_path`, `Exp_Charge_Manual_C`, `Force_Exclude_Mills` (document any exclusion)
@@ -167,7 +173,7 @@ store the Run 1/2 output as the repository's baseline. Because OFM attempts 2-10
 
 1. Establish the stroke time on the **EFM clock** (NLDN UTC + that day's offset) and confirm with the EFM time series.
 2. Check for **preceding strokes**: choose `Pre_Offset_ms` so the pre sample is after the previous stroke's field change, and `Post_Offset_ms` so the post sample is before the next one. Document the choice.
-3. Add the flash's sounding heights and radar point to `flash_reference_data()`.
+3. Add the flash's sounding heights and radar point to `src/flash_reference_data.m`.
 4. Inspect the log: mills used (`m`), excluded mills (NaN, zero dE, decommissioned), OFM validity, and the JOINT exit summary (`converged` vs `hit limit`).
 5. Report pins: if z, `Q_N` or the ratio sit on a bound, say so.
 6. Compare Runs 1-4 together; the spread across runs is the (non-)uniqueness of the retrieval for that flash.

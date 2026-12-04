@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+Changed (refactor only; no numerical or behavioural change)
+- Driver local functions moved verbatim into `src/`: `flash_reference_data`, `load_efield_ts`, `apply_force_exclude`, `log_write`, `parse_timestamps` (renamed from `parse_timestamps_local`).
+- `checks/run_KSC_Run2_LegacyCheck_20220606.m` no longer carries its own copy of those functions (they were identical to the driver's).
+- `src/latlon2local.m` added: self-contained WGS84 -> ENU rebuild of the original built-in; reproduces IAT (27240, 24717) m and radar point (26703, 20459) m to <1 m.
+
+Pending verification: re-run the README 5.2 regression (Runs 3/4: -6.8145 C, chi2red 2.4509, m=29) and the legacy Run 2 check after this refactor.
+
 ## v1.0.0 (2026-12-04)
 First repository version. Consolidates the `v3 NoSweep` scripts (2026-10 to 2026-11).
 
@@ -22,4 +30,3 @@ Verified
 Known open items
 - Run 1 settings unconfirmed (no legacy log); Run 2 confirmed (ratio cap not binding in the check).
 - Radar N-region radius (15 km) is a placeholder.
-- `latlon2local.m` still has to be added to `src/` and committed (it worked on the local path in the first run).

@@ -33,7 +33,7 @@ end
 %  SETTINGS  (edit this block only)
 %% ========================================================================
 % ---- Flash and window ---------------------------------------------------
-Flash_ID    = 'KSC_20220606_F1';          % must exist in flash_reference_data() below
+Flash_ID    = 'KSC_20220606_F1';          % must exist in src/flash_reference_data.m
 Stroke_Time = datetime('2022-06-06 17:18:07.700', ...   % IAT stroke on the EFM clock (NLDN time + EFM offset)
                        'InputFormat','yyyy-MM-dd HH:mm:ss.SSS','TimeZone','UTC');
 Pre_Offset_ms  = 200;                     % pre  sample = Stroke_Time - Pre_Offset_ms
@@ -109,7 +109,7 @@ end
 %% ========================================================================
 ref = flash_reference_data();
 if ~isKey(ref, Flash_ID)
-    error('flash_reference_data: no entry for Flash_ID "%s". Add one in flash_reference_data() at the bottom of this file.', Flash_ID);
+    error('flash_reference_data: no entry for Flash_ID "%s". Add one in src/flash_reference_data.m.', Flash_ID);
 end
 R = ref(Flash_ID);
 Sounding_0C_Height_m     = R.sounding_0C_m;
@@ -238,94 +238,3 @@ log('\nRun completed : %s\n', datestr(now,'yyyy-mm-dd_HH-MM-SS'));
 log('Log     : %s\nSummary : %s\nMAT     : %s\n', log_fname, [base_name '_summary.csv'], [base_name '_results.mat']);
 if fid_log ~= 1; fclose(fid_log); end
 disp(T(:, {'run','m','Q_N','Q_P','Q_total','chi2_red','pct_vs_tower'}));
-
-%% ========================================================================
-%%  LOCAL FUNCTIONS
-%% ========================================================================
-function ref = flash_reference_data()
-%FLASH_REFERENCE_DATA  Per-flash sounding heights (0, -10, -20 C) and radar max-dBZ@-20C lat/lon.
-%  Source: KSC_Strike_Data.xlsx (Overview sheet; each flash sheet, cells C3/D3); -10C heights from
-%  sounding_freezing_levels.py.  Values as of 2026-10-08, copied from the v3 NoSweep scripts.
-%  Add a row for every new flash; a NaN triggers a hard error rather than a silently wrong bound.
-    ref = containers.Map();
-    ref('KSC_20180809_F1') = struct('sounding_0C_m',4635.5,'sounding_neg10C_m',6417.7,'sounding_neg20C_m',8011.9,'radar_lat',28.506996,'radar_lon',-80.658806);
-    ref('KSC_20190726_F1') = struct('sounding_0C_m',4488.9,'sounding_neg10C_m',6583.7,'sounding_neg20C_m',8171.5,'radar_lat',28.492687,'radar_lon',-80.672424);
-    ref('KSC_20220606_F1') = struct('sounding_0C_m',4595.4,'sounding_neg10C_m',6183.1,'sounding_neg20C_m',7716.3,'radar_lat',28.479893,'radar_lon',-80.662582);
-    ref('KSC_20220618_F1') = struct('sounding_0C_m',4191.0,'sounding_neg10C_m',6272.5,'sounding_neg20C_m',7888.2,'radar_lat',28.499657,'radar_lon',-80.664207);
-    ref('KSC_20230620_F1') = struct('sounding_0C_m',4053.8,'sounding_neg10C_m',5898.8,'sounding_neg20C_m',7566.2,'radar_lat',28.520435,'radar_lon',-80.616631);
-    ref('KSC_20230620_F2') = struct('sounding_0C_m',4053.8,'sounding_neg10C_m',5898.8,'sounding_neg20C_m',7566.2,'radar_lat',28.530115,'radar_lon',-80.674919);
-    ref('KSC_20230808_F1') = struct('sounding_0C_m',5038.2,'sounding_neg10C_m',6957.4,'sounding_neg20C_m',8346.8,'radar_lat',28.521620,'radar_lon',-80.645462);
-    ref('KSC_20230808_F2') = struct('sounding_0C_m',5038.2,'sounding_neg10C_m',6957.4,'sounding_neg20C_m',8346.8,'radar_lat',28.521620,'radar_lon',-80.645462);
-    ref('KSC_20260811_F1') = struct('sounding_0C_m',5037.2,'sounding_neg10C_m',6604.0,'sounding_neg20C_m',8197.5,'radar_lat',28.521301,'radar_lon',-80.681541);
-    ref('KSC_20260905_F1') = struct('sounding_0C_m',4824.0,'sounding_neg10C_m',6620.3,'sounding_neg20C_m',8389.0,'radar_lat',28.510958,'radar_lon',-80.650551);
-end
-
-function E = apply_force_exclude(E, Force_Exclude_Mills, log)
-    if isempty(Force_Exclude_Mills) || ~isstruct(E); return; end
-    for fm_ex = Force_Exclude_Mills(:)'
-        mask = (E.fm_number == fm_ex);
-        if any(mask)
-            E.efield_vm(mask) = NaN;
-            log('  [FORCE EXCLUDE] FM%02d nulled to NaN\n', fm_ex);
-        end
-    end
-end
-
-function log_write(fid, fmt, varargin)
-    msg = sprintf(fmt, varargin{:}); fprintf('%s', msg);
-    if fid ~= 1; fprintf(fid, '%s', msg); end
-end
-
-function E = load_efield_ts(csv_path, ts_col, ts_fmt, ts_tz, target_dt, time_tol_s)
-%LOAD_EFIELD_TS  Return {fm_number, efield_vm} for the EFM sample nearest target_dt (within time_tol_s).
-%  CSV: one 'Timestamp' column plus one column per mill named FM01, FM02, ... (V/m).
-    opts_csv = detectImportOptions(csv_path, 'NumHeaderLines', 0);
-    opts_csv = setvartype(opts_csv, ts_col, 'char');
-    other_vars = opts_csv.VariableNames(~strcmpi(opts_csv.VariableNames, ts_col));
-    if ~isempty(other_vars); opts_csv = setvartype(opts_csv, other_vars, 'double'); end
-    if isprop(opts_csv, 'VariableNamingRule'); opts_csv.VariableNamingRule = 'preserve'; end
-    raw = readtable(csv_path, opts_csv);
-
-    col_names  = raw.Properties.VariableNames;
-    ts_col_idx = find(strcmpi(col_names, ts_col), 1);
-    if isempty(ts_col_idx); error('load_efield_ts: timestamp column "%s" not found.', ts_col); end
-
-    ts_vec = parse_timestamps_local(raw{:, ts_col_idx}, ts_fmt, ts_tz);
-    if isempty(target_dt.TimeZone); target_dt.TimeZone = ts_tz; end
-    [min_off, best_row] = min(abs(seconds(ts_vec - target_dt)));
-    if min_off > time_tol_s
-        error('load_efield_ts: no sample within %.1f ms of target %s (closest %.1f ms away).', ...
-            time_tol_s*1000, datestr(target_dt,'yyyy-mm-dd HH:MM:SS.FFF'), min_off*1000);
-    end
-
-    data_idx = setdiff(1:numel(col_names), ts_col_idx);
-    fm_nums = zeros(1, numel(data_idx));  ef_vals = zeros(1, numel(data_idx));  valid = true(1, numel(data_idx));
-    for ci = 1:numel(data_idx)
-        fm_num = str2double(regexprep(col_names{data_idx(ci)}, '[Ff][Mm]', ''));
-        if isnan(fm_num) || fm_num < 1 || fm_num > 35; valid(ci) = false; continue; end
-        fm_nums(ci) = fm_num;
-        val = raw{best_row, data_idx(ci)};
-        if iscell(val); val = val{1}; end
-        ef_vals(ci) = double(val);
-    end
-    E = struct('fm_number', fm_nums(valid), 'efield_vm', ef_vals(valid));
-end
-
-function ts = parse_timestamps_local(ts_raw, fmt, tz)
-    if isdatetime(ts_raw)
-        ts = ts_raw;
-        if isempty(ts.TimeZone); ts.TimeZone = tz; end
-    elseif isnumeric(ts_raw)
-        ts = datetime(1899,12,30,'TimeZone',tz) + days(ts_raw);
-    elseif iscell(ts_raw) || isstring(ts_raw)
-        ts_cell = cellstr(ts_raw);
-        try
-            ts = datetime(ts_cell, 'InputFormat', fmt, 'TimeZone', tz);
-        catch
-            ts = datetime(ts_cell, 'TimeZone', tz);
-        end
-    else
-        error('parse_timestamps_local: unrecognised timestamp type: %s', class(ts_raw));
-    end
-    ts = ts(:);
-end
