@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+Changed (refactor only; no numerical change)
+- `src/retrieve_charges_standalone.m` split: its 17 local helper functions moved verbatim into one file each in `src/` (`parse_mill_input`, `get_opt`, `ksc_mill_registry`, `Kernel_Constructor`, `Charge_Solver_OFM`, `OFM_residual_solver`, `fast_linear_ls`, `polish_P_region`, `DR_chi_square`, `spread_starts_JOINT`, `EFM_E_Values_1_charge`, `EFM_E_Values_2_charges`, `compute_chi_square`, `log_fmincon_exit`, `fmincon_reason`, `fmincon_exit_summary`, `ternary_str`). Main function body (lines 1-636) is byte-identical. One-line help text added to most; bodies unchanged.
+- The retrieval's private copy of `log_write` removed; it now uses `src/log_write.m` (same code).
+
 Added (no change to retrieval or numerical results)
 - `src/get_repo_version.m`: results-log header now records the repo version (`git describe --tags --always --dirty`, e.g. `v1.0.1` or `v1.0.1-3-gabc1234-dirty`; on a ZIP download falls back to the newest CHANGELOG heading, flagged "no git info"). Also stored as `Repo_Version` in the MAT file and a `repo_version` column in the summary CSV. Replaces the hard-coded "repo v1.0.0" string in the driver and legacy check.
 

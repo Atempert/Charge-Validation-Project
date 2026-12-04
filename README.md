@@ -89,7 +89,14 @@ If the radar box does not move the optimum, Run 4 equals Run 3 (it does for 6/6/
 |- run_KSC_Runs1to4.m            single-flash driver: settings, run loop, summary -> log, CSV, MAT
 |- checks/                       one-off verification scripts (e.g. legacy Run 2 check)
 |- src/
-|   |- retrieve_charges_standalone.m   the retrieval (OFM -> DR -> JOINT), mill registry embedded
+|   |- retrieve_charges_standalone.m   the retrieval driver: options, mills, error model, OFM -> DR -> JOINT stages
+|   |- Charge_Solver_OFM, Kernel_Constructor, OFM_residual_solver   OFM stage
+|   |- DR_chi_square, fast_linear_ls, polish_P_region               DR stage
+|   |- spread_starts_JOINT, log_fmincon_exit, fmincon_reason,
+|   |  fmincon_exit_summary                                         JOINT stage + fmincon logging
+|   |- EFM_E_Values_1_charge, EFM_E_Values_2_charges, compute_chi_square   forward model and chi-square
+|   |- ksc_mill_registry, parse_mill_input, get_opt, ternary_str    mill registry, input parsing, small helpers
+|   |- get_repo_version.m        version string for the results-log header
 |   |- latlon2local.m            WGS84 -> local ENU (rebuild of the original built-in; validated to <1 m)
 |   |- flash_reference_data.m    per-flash sounding heights + radar max-dBZ point
 |   |- load_efield_ts.m          read one EFM sample from the 50 Hz CSV
