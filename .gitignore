@@ -1,0 +1,10 @@
+# data and outputs
+data/
+results/
+*.mat
+*.csv
+!config/*.csv
+*.asv
+*.m~
+slprj/
+.DS_Store
