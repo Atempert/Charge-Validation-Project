@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.1 (2026-12-04)
 Changed (refactor only; no numerical or behavioural change)
 - Driver local functions moved verbatim into `src/`: `flash_reference_data`, `load_efield_ts`, `apply_force_exclude`, `log_write`, `parse_timestamps` (renamed from `parse_timestamps_local`).
 - `checks/run_KSC_Run2_LegacyCheck_20220606.m` no longer carries its own copy of those functions (they were identical to the driver's).
@@ -8,8 +8,7 @@ Changed (refactor only; no numerical or behavioural change)
 
 Verified
 - 2026-12-04 MATLAB run of the refactored driver (6/6/22 F1, pre -40 / post +40): Runs 3/4 reproduce -6.8145 C, chi2red 2.4509, m=29. Runs 1/2 baseline stored in README 5.2 (-5.2896 C, chi2red 1.6060, ratio cap binding).
-
-Pending verification: legacy Run 2 check after this refactor.
+- 2026-12-04 legacy Run 2 check on the refactored code (pre -200 / post +40, cap 4.0, no spread starts): N -20.163 C, P +8.913 C, total -11.250 C, chi2red 1.803, m=29 -- matches the 2026-09-23 target. Pins: z_P = 1000 m (P box lower bound); ratio cap not binding (0.442).
 
 ## v1.0.0 (2026-12-04)
 First repository version. Consolidates the `v3 NoSweep` scripts (2026-10 to 2026-11).
