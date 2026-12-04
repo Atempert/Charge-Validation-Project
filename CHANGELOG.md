@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## v1.0.4 (2026-12-04)
 Changed (no change to results at the default settings; Q_max = 100 C)
 - `src/eps0.m` added: single source for the vacuum permittivity, kept at exactly 8.854e-12 (was a literal in six files: `Charge_Solver_OFM`, `OFM_residual_solver`, `EFM_E_Values_1_charge`, `EFM_E_Values_2_charges`, `polish_P_region`, `fast_linear_ls`). The CODATA value (8.8541878128e-12, ~2e-5 relative difference) is NOT adopted; that would be a separate breaking change.
 - OFM acceptance tests (`Charge_Solver_OFM`, `OFM_residual_solver`) now use `Q_max` instead of a hard-coded `|Q| <= 100 C`; `Charge_Solver_OFM` and `OFM_residual_solver` take `Qm` as a new last argument. `run_OFM_stages` passes `cfg.Q_max` and its failure-diagnostic log lines print `Q_max` (`%g`; prints `100` by default, so default logs are unchanged). A non-default `Q_max` is now honoured by OFM (previously only DR/JOINT bounds used it).
-- Checked without MATLAB: all files parse; call arities match. Pending: MATLAB regression (README 5.2 + legacy Run 2 check); logs should be line-for-line identical to the v1.0.3 runs.
+- Checked without MATLAB: all files parse; call arities match.
+Verified (2026-12-04, MATLAB, ZIP checkout of the branch; version logged as `v1.0.3+unreleased`)
+- 6/6/22 F1 Runs 1-4 and the legacy Run 2 check: logs line-for-line identical to the v1.0.3 runs (every fmincon iteration/feval count and exit flag), apart from timestamps, paths and the version line. Runs 1/2 -5.2896 C, chi2red 1.6060; Runs 3/4 -6.8145 C, chi2red 2.4509 (m=29); legacy Run 2 N -20.163, P +8.913, total -11.250 C, chi2red 1.803.
 
 ## v1.0.3 (2026-12-04)
 Changed (refactor only; no numerical change; DR deliberately extracted unchanged)
