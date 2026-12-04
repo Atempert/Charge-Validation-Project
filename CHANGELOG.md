@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## v1.0.2 (2026-12-04)
 Changed (refactor only; no numerical change)
 - `src/retrieve_charges_standalone.m` split: its 17 local helper functions moved verbatim into one file each in `src/` (`parse_mill_input`, `get_opt`, `ksc_mill_registry`, `Kernel_Constructor`, `Charge_Solver_OFM`, `OFM_residual_solver`, `fast_linear_ls`, `polish_P_region`, `DR_chi_square`, `spread_starts_JOINT`, `EFM_E_Values_1_charge`, `EFM_E_Values_2_charges`, `compute_chi_square`, `log_fmincon_exit`, `fmincon_reason`, `fmincon_exit_summary`, `ternary_str`). Main function body (lines 1-636) is byte-identical. One-line help text added to most; bodies unchanged.
 - The retrieval's private copy of `log_write` removed; it now uses `src/log_write.m` (same code).
 
 Added (no change to retrieval or numerical results)
-- `src/get_repo_version.m`: results-log header now records the repo version (`git describe --tags --always --dirty`, e.g. `v1.0.1` or `v1.0.1-3-gabc1234-dirty`; on a ZIP download falls back to the newest CHANGELOG heading, flagged "no git info"). Also stored as `Repo_Version` in the MAT file and a `repo_version` column in the summary CSV. Replaces the hard-coded "repo v1.0.0" string in the driver and legacy check.
+- `src/get_repo_version.m`: results-log header now records the repo version (`git describe --tags --always --dirty`, e.g. `v1.0.1` or `v1.0.1-3-gabc1234-dirty`; on a ZIP download falls back to the newest CHANGELOG heading, flagged "no git info"). Also stored as `Repo_Version` in the MAT file and a `repo_version` column in the summary CSV. Replaces the hard-coded "repo v1.0.0" string in the driver and legacy check. In the no-git fallback, an "Unreleased" heading above the newest version appends `+unreleased`, so post-tag code is not reported as the tag.
+
+Verified (2026-12-04, MATLAB, ZIP checkout so version logged via the CHANGELOG fallback)
+- 6/6/22 F1 (pre -40 / post +40): Runs 1-4 summary values identical to the pre-split run (Runs 1/2 -5.2896 C, chi2red 1.6060; Runs 3/4 -6.8145 C, chi2red 2.4509; m=29).
+- Legacy Run 2 check: N -20.163 C, P +8.913 C, total -11.250 C, chi2red 1.803 (unchanged).
 
 ## v1.0.1 (2026-12-04)
 Changed (refactor only; no numerical or behavioural change)
