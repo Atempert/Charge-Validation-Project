@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.0.3 (2026-12-04)
 Changed (refactor only; no numerical change; DR deliberately extracted unchanged)
 - `retrieve_charges_standalone.m` (636 -> ~170 lines) now only validates arguments, sets up the log and calls five new stage files in order: `parse_retrieval_options` -> `cfg`, `build_retrieval_problem` -> `prob`, `run_OFM_stages` -> `ofm`, `run_DR_stage` -> `dr`, `run_JOINT_stage` -> `jt`. Each stage body is the original code verbatim; the only additions are an explicit unpack of the settings/data it reads at the top and a pack of its results at the end. Log output order and text unchanged.
-- Checked without MATLAB: stage bodies byte-identical to the original line ranges; no undefined variables in any new file; every struct field read is produced; all files parse (tree-sitter MATLAB grammar). Pending: MATLAB regression (README 5.2 + legacy Run 2 check).
+- Checked without MATLAB: stage bodies byte-identical to the original line ranges; no undefined variables in any new file; every struct field read is produced; all files parse (tree-sitter MATLAB grammar). 
+Verified (2026-12-04, MATLAB, ZIP checkout of the branch; version logged as `v1.0.2+unreleased` via the CHANGELOG fallback)
+- 6/6/22 F1 Runs 1-4 and the legacy Run 2 check: logs are line-for-line identical to the pre-extraction runs (including every fmincon iteration/feval count and exit flag), apart from timestamps, paths and the version line; summary CSVs identical. The `+unreleased` fallback behaved as designed.
 
 ## v1.0.2 (2026-12-04)
 Changed (refactor only; no numerical change)
