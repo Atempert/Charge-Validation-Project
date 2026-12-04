@@ -149,8 +149,8 @@ Set `Flash_ID`; sounding heights (0, -10, -20 C) and the radar max-dBZ@-20 C lat
 
 | File | Content |
 |---|---|
-| `_log.txt` | Full log: active mills, excluded mills, domains, OFM/DR/JOINT stages, every `fmincon` exit (`Log_Fmincon_Exits`), per-run result lines, summary table |
-| `_summary.csv` | One row per run: `m`, `Q_N`, `Q_P`, `Q_total`, `chi2_red` (m-8), `ratio_PN`, `pct_vs_tower`, positions, `Flash_ID`, `pre_ms`, `post_ms`, `tower_C` |
+| `_log.txt` | Full log (header line `Script` records the repo version from `git describe`; falls back to the CHANGELOG version on a ZIP download): active mills, excluded mills, domains, OFM/DR/JOINT stages, every `fmincon` exit (`Log_Fmincon_Exits`), per-run result lines, summary table |
+| `_summary.csv` | One row per run: `m`, `Q_N`, `Q_P`, `Q_total`, `chi2_red` (m-8), `ratio_PN`, `pct_vs_tower`, positions, `Flash_ID`, `pre_ms`, `post_ms`, `tower_C`, `repo_version` |
 | `_results.mat` | `rows`, `T`, and `all_ret{1..4}` (the full `retrieve_charges_standalone` result structs: OFM/DR/JOINT parameters, per-mill chi-square, mill positions), options used |
 
 Summary line format: `Q_N`, `Q_P` in C, `pct = (|Q_N+Q_P| - |Q_tower|)/|Q_tower| x 100`, negative = underestimate.

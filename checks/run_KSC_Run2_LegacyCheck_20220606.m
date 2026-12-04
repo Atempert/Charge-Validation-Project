@@ -89,7 +89,8 @@ fid_log   = fopen(log_fname, 'wt');
 if fid_log == -1; warning('Cannot open log file; logging to console only.'); fid_log = 1; end
 log = @(varargin) log_write(fid_log, varargin{:});
 log('Run started : %s\n', stamp);
-log('Script      : run_KSC_Runs1to4.m (repo v1.0.0, legacy Run 2 check)\n');
+Repo_Version = get_repo_version(Repo_Root);
+log('Script      : run_KSC_Run2_LegacyCheck_20220606.m (legacy Run 2 check) | repo version: %s\n', Repo_Version);
 log('Flash       : %s | Stroke_Time %s UTC\n', Flash_ID, datestr(Stroke_Time,'yyyy-mm-dd HH:MM:SS.FFF'));
 log('Window      : pre -%d ms | post +%d ms | tower %+.3f C\n', Pre_Offset_ms, Post_Offset_ms, Exp_Charge_Manual_C);
 log('Notes       : %s\n', Flash_Notes);
@@ -231,9 +232,10 @@ T.Flash_ID = repmat({Flash_ID}, height(T), 1);
 T.pre_ms   = repmat(Pre_Offset_ms,  height(T), 1);
 T.post_ms  = repmat(Post_Offset_ms, height(T), 1);
 T.tower_C  = repmat(Exp_Charge_Manual_C, height(T), 1);
+T.repo_version = repmat({Repo_Version}, height(T), 1);
 writetable(T, [base_name '_summary.csv']);
 save([base_name '_results.mat'], 'rows', 'all_ret', 'T', 'Flash_ID', 'Stroke_Time', 'Pre_Offset_ms', 'Post_Offset_ms', ...
-     'Exp_Charge_Manual_C', 'opts_common', 'run_opts', 'EFM_csv_path');
+     'Exp_Charge_Manual_C', 'opts_common', 'run_opts', 'EFM_csv_path', 'Repo_Version');
 log('\nRun completed : %s\n', datestr(now,'yyyy-mm-dd_HH-MM-SS'));
 log('Log     : %s\nSummary : %s\nMAT     : %s\n', log_fname, [base_name '_summary.csv'], [base_name '_results.mat']);
 if fid_log ~= 1; fclose(fid_log); end

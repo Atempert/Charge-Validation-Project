@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+Added (no change to retrieval or numerical results)
+- `src/get_repo_version.m`: results-log header now records the repo version (`git describe --tags --always --dirty`, e.g. `v1.0.1` or `v1.0.1-3-gabc1234-dirty`; on a ZIP download falls back to the newest CHANGELOG heading, flagged "no git info"). Also stored as `Repo_Version` in the MAT file and a `repo_version` column in the summary CSV. Replaces the hard-coded "repo v1.0.0" string in the driver and legacy check.
+
 ## v1.0.1 (2026-12-04)
 Changed (refactor only; no numerical or behavioural change)
 - Driver local functions moved verbatim into `src/`: `flash_reference_data`, `load_efield_ts`, `apply_force_exclude`, `log_write`, `parse_timestamps` (renamed from `parse_timestamps_local`).
