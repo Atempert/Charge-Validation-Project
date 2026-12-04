@@ -1,9 +1,9 @@
-function [qv,valid,na,dg]=Charge_Solver_OFM(E,NM,region,xl,xh,yl,yh,zl,zh,lt)
+function [qv,valid,na,dg]=Charge_Solver_OFM(E,NM,region,xl,xh,yl,yh,zl,zh,lt,Qm)
 %CHARGE_SOLVER_OFM  OFM analytic single-monopole solve (attempt 1 as-is, attempts 2-100 with 6% noise); first in-box solution wins.
     % OFM (Koshak et al. 2007, Eqs. 17-20).  Attempt 1 uses the data as-is;
     % attempts 2-100 add 6% multiplicative noise.  First attempt that lands
-    % inside the acceptance box (domain, |Q|<=100 C, CG/IC sign) is returned.
-    e_0=8.854e-12; c=2*pi*e_0;
+    % inside the acceptance box (domain, |Q|<=Qm, CG/IC sign) is returned.  Qm = Q_max (C).
+    e_0=eps0(); c=2*pi*e_0;
     if strcmpi(lt, 'CG')
         if strcmp(region,'N_region'); sc=@(q)q<0; else; sc=@(q)q>0; end
     else
@@ -25,12 +25,12 @@ function [qv,valid,na,dg]=Charge_Solver_OFM(E,NM,region,xl,xh,yl,yh,zl,zh,lt)
         q=(c*Ew(1))/(sqrt(s1^2*s4-s1*s2^2-s1*s3^2)*abs(Ew(1)));
         dg.n_solved=dg.n_solved+1; zs(end+1)=z; qs(end+1)=q; %#ok<AGROW>
         if a==1; dg.a1=[q x y z]; end
-        if x>=xl&&x<=xh&&y>=yl&&y<=yh&&z>=zl&&z<=zh&&abs(q)>0&&abs(q)<=100&&sc(q)
+        if x>=xl&&x<=xh&&y>=yl&&y<=yh&&z>=zl&&z<=zh&&abs(q)>0&&abs(q)<=Qm&&sc(q)
             qv=[q,x,y,z]; valid=true; return
         end
         if ~(x>=xl&&x<=xh&&y>=yl&&y<=yh); dg.n_xy=dg.n_xy+1; end
         if ~(z>=zl&&z<=zh);               dg.n_z=dg.n_z+1;  end
-        if ~(abs(q)>0&&abs(q)<=100);      dg.n_qmag=dg.n_qmag+1; end
+        if ~(abs(q)>0&&abs(q)<=Qm);      dg.n_qmag=dg.n_qmag+1; end
         if ~sc(q);                        dg.n_qsign=dg.n_qsign+1; end
     end
     if ~isempty(zs); dg.zr=[min(zs) max(zs)]; dg.qr=[min(qs) max(qs)]; end

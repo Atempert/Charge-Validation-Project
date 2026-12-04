@@ -1,6 +1,6 @@
-function [p2,v]=OFM_residual_solver(p1,E,CM,NM,xl,xh,yl,yh,Pzl,Pzh)
+function [p2,v]=OFM_residual_solver(p1,E,CM,NM,xl,xh,yl,yh,Pzl,Pzh,Qm)
 %OFM_RESIDUAL_SOLVER  OFM solve of the P source on the residual dE - field(N source).
-    e_0=8.854e-12; c=2*pi*e_0; v=false; p2=[NaN,NaN,NaN,NaN];
+    e_0=eps0(); c=2*pi*e_0; v=false; p2=[NaN,NaN,NaN,NaN];
     Er=E-EFM_E_Values_1_charge(p1,CM);
     for a=1:100
         if a==1; Ew=Er; else; Ew=Er.*(1+0.06*randn(size(Er))); end
@@ -11,7 +11,7 @@ function [p2,v]=OFM_residual_solver(p1,E,CM,NM,xl,xh,yl,yh,Pzl,Pzh)
         if disc<=0||s1==0; continue; end
         xp=s2/s1;yp=s3/s1;zp=sqrt(disc)/s1;
         qp=(c*Ew(1))/(sqrt(s1^2*s4-s1*s2^2-s1*s3^2)*abs(Ew(1)));
-        if xp>=xl&&xp<=xh&&yp>=yl&&yp<=yh&&zp>=Pzl&&zp<=Pzh&&abs(qp)>0&&abs(qp)<=100
+        if xp>=xl&&xp<=xh&&yp>=yl&&yp<=yh&&zp>=Pzl&&zp<=Pzh&&abs(qp)>0&&abs(qp)<=Qm
             p2=[qp,xp,yp,zp]; v=true; return
         end
     end

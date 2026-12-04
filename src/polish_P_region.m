@@ -1,6 +1,6 @@
 function [params_2,pinfo]=polish_P_region(params_1,E,CM,x_lo,x_hi,y_lo,y_hi,Pzl,Pzh,Qm)
 %POLISH_P_REGION  DR polish: grid-seeded fmincon fit of the P source to the residual after removing the N source.
-    e_0=8.854e-12; c=2*pi*e_0;
+    e_0=eps0(); c=2*pi*e_0;
     Eq1=EFM_E_Values_1_charge(params_1,CM); Er=E-Eq1;
     CP=@(p)sum((EFM_E_Values_1_charge(p,CM)-Er).^2);
     lb=[-Qm,x_lo,y_lo,Pzl]; ub=[Qm,x_hi,y_hi,Pzh];

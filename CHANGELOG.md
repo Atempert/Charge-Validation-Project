@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+Changed (no change to results at the default settings; Q_max = 100 C)
+- `src/eps0.m` added: single source for the vacuum permittivity, kept at exactly 8.854e-12 (was a literal in six files: `Charge_Solver_OFM`, `OFM_residual_solver`, `EFM_E_Values_1_charge`, `EFM_E_Values_2_charges`, `polish_P_region`, `fast_linear_ls`). The CODATA value (8.8541878128e-12, ~2e-5 relative difference) is NOT adopted; that would be a separate breaking change.
+- OFM acceptance tests (`Charge_Solver_OFM`, `OFM_residual_solver`) now use `Q_max` instead of a hard-coded `|Q| <= 100 C`; `Charge_Solver_OFM` and `OFM_residual_solver` take `Qm` as a new last argument. `run_OFM_stages` passes `cfg.Q_max` and its failure-diagnostic log lines print `Q_max` (`%g`; prints `100` by default, so default logs are unchanged). A non-default `Q_max` is now honoured by OFM (previously only DR/JOINT bounds used it).
+- Checked without MATLAB: all files parse; call arities match. Pending: MATLAB regression (README 5.2 + legacy Run 2 check); logs should be line-for-line identical to the v1.0.3 runs.
+
 ## v1.0.3 (2026-12-04)
 Changed (refactor only; no numerical change; DR deliberately extracted unchanged)
 - `retrieve_charges_standalone.m` (636 -> ~170 lines) now only validates arguments, sets up the log and calls five new stage files in order: `parse_retrieval_options` -> `cfg`, `build_retrieval_problem` -> `prob`, `run_OFM_stages` -> `ofm`, `run_DR_stage` -> `dr`, `run_JOINT_stage` -> `jt`. Each stage body is the original code verbatim; the only additions are an explicit unpack of the settings/data it reads at the top and a pack of its results at the end. Log output order and text unchanged.
